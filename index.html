@@ -5,62 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calendário de Folgas 2027 - Nilson & Rodolfo</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-  html, body { height:100%; overflow:hidden; }
-  body { background:#0a1f1a; color:#fff; padding:8px; display:flex; flex-direction:column; }
-  .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-shrink:0; }
-  .header .label { font-size:.6rem; letter-spacing:3px; color:#f1c40f; }
-  .header h2 { font-size:1.2rem; font-weight:700; text-transform:uppercase; }
-  .nav { display:flex; gap:6px; }
-  .nav-btn { background:#16352c; border:1px solid #2d5a4e; color:#fff; width:32px; height:32px;
-    border-radius:50%; cursor:pointer; font-size:1rem; transition:.2s; }
-  .nav-btn:hover { background:#2d5a4e; }
-  .weekdays, .calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-  .weekdays { margin-bottom:4px; text-align:center; font-size:.6rem; color:#7fa89b; letter-spacing:1px; flex-shrink:0; }
-  .calendar { flex:1; min-height:0; }
-  .day { background:#122e26; border-radius:6px; display:flex; flex-direction:column;
-    justify-content:space-between; align-items:center; padding:4px 2px; cursor:pointer; transition:.2s;
-    border:2px solid transparent; }
-  .day:hover { transform:scale(1.05); border-color:#2d5a4e; }
-  .day.empty { background:transparent; cursor:default; }
-  .day.empty:hover { transform:none; }
-  .day-number { font-size:.85rem; font-weight:600; }
-  .day.today { border-color:#fff; box-shadow:0 0 8px rgba(255,255,255,0.4); }
-  .bar { width:70%; height:3px; border-radius:2px; }
-  .legend { margin-top:6px; display:flex; gap:12px; justify-content:center; padding:6px 10px;
-    background:#122e26; border-radius:8px; flex-wrap:wrap; flex-shrink:0; }
-  .legend-item { display:flex; align-items:center; gap:6px; font-size:.7rem; }
-  .legend-color { width:16px; height:3px; border-radius:2px; }
-  .note { margin-top:4px; font-size:.6rem; color:#7fa89b; text-align:center; line-height:1.3; flex-shrink:0; }
-  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); justify-content:center;
-    align-items:center; z-index:1000; padding:20px; }
-  .modal.active { display:flex; }
-  .modal-content { background:#122e26; padding:24px; border-radius:12px; max-width:380px; width:100%;
-    text-align:center; border-top:4px solid #f1c40f; }
-  .modal-content h3 { color:#f1c40f; margin-bottom:6px; font-size:1.1rem; }
-  .modal-content .folga { font-size:1.2rem; font-weight:700; margin:10px 0; }
-  .modal-content p { font-size:.9rem; color:#cfe8df; margin:4px 0; }
-  .modal-content .horas { font-size:1rem; color:#f1c40f; margin-top:10px; font-weight:600; }
-  .modal-content .close { margin-top:16px; background:#f1c40f; color:#000; border:none;
-    padding:10px 24px; border-radius:8px; cursor:pointer; font-weight:700; }
-  @media (max-width:500px) {
-    .day-number { font-size:.7rem; }
-    .header h2 { font-size:1rem; }
-    .weekdays { font-size:.5rem; }
-    .legend-item { font-size:.6rem; }
-  }
+:root{--bg:#071a16;--panel:#102b24;--panel2:#16372e;--line:#285347;--muted:#91b3a7;--yellow:#f1c40f;--blue:#3498db;--white:#f5fbf8}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(ellipse at top,#12372c 0,#071a16 58%);color:var(--white);padding:clamp(10px,2.5vw,24px);display:flex;flex-direction:column;min-height:100dvh;overflow-x:hidden}
+.header{width:min(100%,980px);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.header .label{font-size:.68rem;letter-spacing:.2em;color:var(--yellow);font-weight:800;margin-bottom:4px}
+.header h2{font-size:clamp(1.15rem,3vw,1.65rem);font-weight:850;text-transform:uppercase;letter-spacing:.02em;margin:0}
+.header-actions{display:flex;align-items:center;gap:8px}
+.nav{display:flex;gap:6px}
+.nav-btn,.hours-btn{border:1px solid var(--line);background:var(--panel2);color:#fff;cursor:pointer;transition:.2s}
+.nav-btn{width:40px;height:40px;border-radius:50%;font-size:1.25rem;display:grid;place-items:center}
+.hours-btn{height:40px;padding:0 13px;border-radius:12px;font-size:.82rem;font-weight:750;display:flex;align-items:center;gap:7px}
+.nav-btn:hover,.hours-btn:hover{background:#245344;border-color:#4b806e}
+.calendar-wrap{width:min(100%,980px);margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
+.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1vw,8px)}
+.weekdays{margin-bottom:8px;text-align:center;color:var(--muted);font-size:clamp(.58rem,1.5vw,.76rem);font-weight:800;letter-spacing:.08em}
+.calendar{grid-auto-rows:minmax(62px,1fr);flex:1}
+.day{background:linear-gradient(145deg,#14372e,#0e2922);border:1px solid rgba(125,177,155,.12);border-radius:clamp(7px,1.5vw,12px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(5px,1vw,10px) 3px;cursor:pointer;transition:transform .15s,border-color .15s;min-width:0;min-height:0}
+.day:hover{border-color:#57927a;transform:translateY(-2px)}
+.day.empty{background:transparent;border-color:transparent;cursor:default}.day.empty:hover{transform:none}
+.day-number{font-size:clamp(.78rem,2vw,1.05rem);font-weight:750}
+.day.today{outline:2px solid #fff;outline-offset:-2px}
+.bar{width:clamp(17px,48%,42px);height:5px;border-radius:99px;margin-top:8px}
+.day-tag{font-size:clamp(.48rem,1.1vw,.62rem);color:#9ab9ad;margin-top:4px;min-height:1em}
+.legend{width:min(100%,980px);margin:14px auto 0;display:flex;gap:18px;justify-content:center;padding:11px 14px;background:rgba(16,43,36,.88);border:1px solid rgba(125,177,155,.12);border-radius:14px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:650}
+.legend-color{width:19px;height:5px;border-radius:10px}
+.note{width:min(100%,980px);margin:10px auto 0;font-size:.72rem;color:var(--muted);text-align:center;line-height:1.55}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);justify-content:center;align-items:center;z-index:1000;padding:14px;overflow-y:auto}
+.modal.active{display:flex}
+.modal-content{background:#102b24;border:1px solid #2b5749;padding:clamp(18px,4vw,26px);border-radius:18px;width:min(100%,440px);text-align:center;box-shadow:0 20px 70px #0009;border-top:4px solid var(--yellow);max-height:90dvh;overflow:auto}
+.modal-content h3{color:var(--yellow);margin:0 0 8px;font-size:1.15rem}
+.modal-content .folga{font-size:1.2rem;font-weight:800;margin:12px 0}
+.modal-content p{font-size:.92rem;color:#cfe8df;margin:6px 0}
+.modal-content .horas{font-size:.9rem;color:var(--yellow);margin-top:14px;font-weight:700;line-height:1.5}
+.close{margin-top:18px;background:var(--yellow);color:#102018;border:0;padding:11px 24px;border-radius:10px;cursor:pointer;font-weight:850;min-height:42px}
+.hours-modal{width:min(100%,720px);text-align:left}
+.hours-modal h3{text-align:left;font-size:1.35rem}
+.hours-subtitle{color:var(--muted);font-size:.84rem;margin:0 0 16px}
+.table-scroll{overflow-x:auto;border:1px solid #285347;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:360px;font-size:.88rem}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid rgba(145,179,167,.14);font-variant-numeric:tabular-nums}
+th{color:#a9c9bd;background:#16372e;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+.nilson{color:var(--yellow);font-weight:750}.rodolfo{color:var(--blue);font-weight:750}
+.total-row td{background:#183c31;font-weight:900;font-size:.98rem}
+.balance{margin-top:14px;padding:13px 14px;border-radius:12px;background:#0b211b;border:1px solid #285347;color:#d8eee4;font-size:.88rem;line-height:1.5}
+.balance strong{color:#8ee0b1}
+@media(max-width:560px){body{padding:10px}.header{margin-bottom:12px}.header h2{font-size:1.03rem}.hours-btn{width:40px;padding:0;justify-content:center;font-size:0}.hours-btn span{font-size:1.15rem}.nav-btn{width:38px;height:38px}.calendar{gap:4px;grid-auto-rows:minmax(54px,1fr)}.day{border-radius:8px;padding:5px 1px}.bar{height:4px}.day-tag{font-size:.48rem}.legend{margin-top:10px;padding:9px}.legend-item{font-size:.75rem}.note{font-size:.66rem}}
+@media(max-height:650px) and (min-width:561px){.calendar{grid-auto-rows:minmax(44px,1fr)}.day{padding:3px}.legend{margin-top:7px;padding:7px}.note{margin-top:5px}}
 </style>
 </head>
 <body>
 
 <div class="header">
   <div>
-    <div class="label">CALENDÁRIO</div>
+    <div class="label">ESCALA DE FOLGAS · 2027</div>
     <h2 id="monthLabel"></h2>
   </div>
-  <div class="nav">
-    <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
-    <button class="nav-btn" onclick="changeMonth(1)">›</button>
+  <div class="header-actions">
+    <button class="hours-btn" onclick="openHours()" aria-label="Ver carga horária anual"><span>▦</span> Carga horária</button>
+    <div class="nav">
+      <button class="nav-btn" onclick="changeMonth(-1)" aria-label="Mês anterior">‹</button>
+      <button class="nav-btn" onclick="changeMonth(1)" aria-label="Próximo mês">›</button>
+    </div>
   </div>
 </div>
 
@@ -75,8 +85,8 @@
   <div class="legend-item"><div class="legend-color" style="background:#3498db"></div>Rodolfo</div>
 </div>
 <div class="note">
-  🟡 Terça = Nilson | 🔵 Quinta = Rodolfo | Meses com 5 domingos alternam o 1º domingo<br>
-  Jornada: Seg-Sáb = 10h | Domingo = 5h | Carga anual idêntica
+  🟡 Terça = folga do Nilson | 🔵 Quinta = folga do Rodolfo<br>
+  Dias de semana/sábado = 10h | Domingo = 5h | Fins de semana em revezamento
 </div>
 
 <div class="modal" id="modal">
@@ -86,6 +96,22 @@
     <p id="modalInfo" style="font-size:1.4rem; font-weight:1000; color:#e74c3c;"></p>
     <div class="horas" id="modalHoras"></div>
     <button class="close" onclick="closeModal()">Fechar</button>
+  </div>
+</div>
+
+<div class="modal" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
+  <div class="modal-content hours-modal">
+    <h3 id="hoursTitle">Carga horária de 2027</h3>
+    <p class="hours-subtitle">Resumo mensal e acumulado do ano, considerando 10h de segunda a sábado e 5h aos domingos.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Mês</th><th class="nilson">Nilson</th><th class="rodolfo">Rodolfo</th><th>Diferença</th></tr></thead>
+        <tbody id="hoursRows"></tbody>
+        <tfoot id="hoursFoot"></tfoot>
+      </table>
+    </div>
+    <div class="balance" id="annualBalance"></div>
+    <button class="close" onclick="closeHours()">Fechar</button>
   </div>
 </div>
 
@@ -108,11 +134,18 @@ function getFolgas(m) {
   if (sundays.length === 5 && FIVE_SUNDAY_MONTHS[m]) {
     firstSundayOff = FIVE_SUNDAY_MONTHS[m];
   }
-  sundays.forEach((d, i) => {
-    if (i === 0) folgas[d] = firstSundayOff;
-    else if (i === sundays.length - 1) folgas[d] = firstSundayOff === 'Nilson' ? 'Rodolfo' : 'Nilson';
-    else folgas[d] = (i % 2 === 1) ? (firstSundayOff === 'Nilson' ? 'Rodolfo' : 'Nilson') : firstSundayOff;
-  });
+  if (m === 4) {
+    // Maio/2027: Rodolfo folga em 01/05 e trabalha em 02/05.
+    // Nilson fica com 3 dos 5 domingos de folga (máximo possível).
+    const escalaDomingosMaio = ['Nilson', 'Rodolfo', 'Nilson', 'Rodolfo', 'Nilson'];
+    sundays.forEach((d, i) => { folgas[d] = escalaDomingosMaio[i]; });
+  } else {
+    sundays.forEach((d, i) => {
+      if (i === 0) folgas[d] = firstSundayOff;
+      else if (i === sundays.length - 1) folgas[d] = firstSundayOff === 'Nilson' ? 'Rodolfo' : 'Nilson';
+      else folgas[d] = (i % 2 === 1) ? (firstSundayOff === 'Nilson' ? 'Rodolfo' : 'Nilson') : firstSundayOff;
+    });
+  }
   for (let d = 1; d <= total; d++) {
     const wd = new Date(YEAR, m, d).getDay();
     if (wd === 6) {
@@ -126,6 +159,12 @@ function getFolgas(m) {
     const wd = new Date(YEAR, m, d).getDay();
     if (wd === 2 && !folgas[d]) folgas[d] = 'Nilson';
     if (wd === 4 && !folgas[d]) folgas[d] = 'Rodolfo';
+  }
+  // Outubro/2027: troca conjunta do fim de semana 02-03/10.
+  // Nilson folga no primeiro domingo, mantendo o revezamento e equilibrando o ano.
+  if (m === 9) {
+    folgas[2] = 'Rodolfo';
+    folgas[3] = 'Nilson';
   }
   return folgas;
 }
@@ -195,8 +234,16 @@ function render() {
       bar.className = 'bar';
       bar.style.background = COLORS[off];
       day.appendChild(bar);
+      const tag = document.createElement('div');
+      tag.className = 'day-tag';
+      tag.textContent = off === 'Nilson' ? 'Nilson' : 'Rodolfo';
+      day.appendChild(tag);
     } else {
       day.appendChild(document.createElement('div'));
+      const tag = document.createElement('div');
+      tag.className = 'day-tag';
+      tag.textContent = '';
+      day.appendChild(tag);
     }
     day.onclick = () => showModal(d, off);
     cal.appendChild(day);
@@ -225,9 +272,34 @@ function showModal(d, off) {
   document.getElementById('modal').classList.add('active');
 }
 
+function formatHours(value) { return `${value}h`; }
+function openHours() {
+  const rows = document.getElementById('hoursRows');
+  const foot = document.getElementById('hoursFoot');
+  rows.innerHTML = '';
+  let totalNilson = 0, totalRodolfo = 0;
+  for (let m = 0; m < 12; m++) {
+    const h = calcHorasMes(m);
+    totalNilson += h.nilson;
+    totalRodolfo += h.rodolfo;
+    const tr = document.createElement('tr');
+    const diff = h.nilson - h.rodolfo;
+    tr.innerHTML = `<td>${MONTHS[m]}</td><td class="nilson">${formatHours(h.nilson)}</td><td class="rodolfo">${formatHours(h.rodolfo)}</td><td>${diff === 0 ? '—' : `${diff > 0 ? '+' : ''}${diff}h`}</td>`;
+    rows.appendChild(tr);
+  }
+  const annualDiff = totalNilson - totalRodolfo;
+  foot.innerHTML = `<tr class="total-row"><td>TOTAL</td><td class="nilson">${formatHours(totalNilson)}</td><td class="rodolfo">${formatHours(totalRodolfo)}</td><td>${annualDiff === 0 ? '0h' : `${annualDiff > 0 ? '+' : ''}${annualDiff}h`}</td></tr>`;
+  document.getElementById('annualBalance').innerHTML = annualDiff === 0
+    ? `<strong>Escala equilibrada!</strong> Nilson e Rodolfo fecham 2027 com ${formatHours(totalNilson)} cada.`
+    : `Diferença anual: ${formatHours(Math.abs(annualDiff))}. ${annualDiff > 0 ? 'Nilson' : 'Rodolfo'} trabalha mais horas.`;
+  document.getElementById('hoursModal').classList.add('active');
+}
+function closeHours() { document.getElementById('hoursModal').classList.remove('active'); }
 function closeModal() { document.getElementById('modal').classList.remove('active'); }
 function changeMonth(delta) { month = Math.min(11, Math.max(0, month + delta)); render(); }
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.getElementById('hoursModal').addEventListener('click', e => { if (e.target.id === 'hoursModal') closeHours(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeHours(); } });
 
 render();
 </script>
