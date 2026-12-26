@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendário de Folgas 2027 - Nilson & Rodolfo</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  html, body { height:100%; overflow:hidden; }
+  body { background:#0a1f1a; color:#fff; padding:8px; display:flex; flex-direction:column; }
+  .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-shrink:0; }
+  .header .label { font-size:.6rem; letter-spacing:3px; color:#f1c40f; }
+  .header h2 { font-size:1.2rem; font-weight:700; text-transform:uppercase; }
+  .nav { display:flex; gap:6px; }
+  .nav-btn { background:#16352c; border:1px solid #2d5a4e; color:#fff; width:32px; height:32px;
+    border-radius:50%; cursor:pointer; font-size:1rem; transition:.2s; }
+  .nav-btn:hover { background:#2d5a4e; }
+  .weekdays, .calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .weekdays { margin-bottom:4px; text-align:center; font-size:.6rem; color:#7fa89b; letter-spacing:1px; flex-shrink:0; }
+  .calendar { flex:1; min-height:0; }
+  .day { background:#122e26; border-radius:6px; display:flex; flex-direction:column;
+    justify-content:space-between; align-items:center; padding:4px 2px; cursor:pointer; transition:.2s;
+    border:2px solid transparent; }
+  .day:hover { transform:scale(1.05); border-color:#2d5a4e; }
+  .day.empty { background:transparent; cursor:default; }
+  .day.empty:hover { transform:none; }
+  .day-number { font-size:.85rem; font-weight:600; }
+  .day.today { border-color:#fff; box-shadow:0 0 8px rgba(255,255,255,0.4); }
+  .bar { width:70%; height:3px; border-radius:2px; }
+  .legend { margin-top:6px; display:flex; gap:12px; justify-content:center; padding:6px 10px;
+    background:#122e26; border-radius:8px; flex-wrap:wrap; flex-shrink:0; }
+  .legend-item { display:flex; align-items:center; gap:6px; font-size:.7rem; }
+  .legend-color { width:16px; height:3px; border-radius:2px; }
+  .note { margin-top:4px; font-size:.6rem; color:#7fa89b; text-align:center; line-height:1.3; flex-shrink:0; }
+  .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); justify-content:center;
+    align-items:center; z-index:1000; padding:20px; }
+  .modal.active { display:flex; }
+  .modal-content { background:#122e26; padding:24px; border-radius:12px; max-width:380px; width:100%;
+    text-align:center; border-top:4px solid #f1c40f; }
+  .modal-content h3 { color:#f1c40f; margin-bottom:6px; font-size:1.1rem; }
+  .modal-content .folga { font-size:1.2rem; font-weight:700; margin:10px 0; }
+  .modal-content p { font-size:.9rem; color:#cfe8df; margin:4px 0; }
+  .modal-content .horas { font-size:1rem; color:#f1c40f; margin-top:10px; font-weight:600; }
+  .modal-content .close { margin-top:16px; background:#f1c40f; color:#000; border:none;
+    padding:10px 24px; border-radius:8px; cursor:pointer; font-weight:700; }
+  @media (max-width:500px) {
+    .day-number { font-size:.7rem; }
+    .header h2 { font-size:1rem; }
+    .weekdays { font-size:.5rem; }
+    .legend-item { font-size:.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="label">CALENDÁRIO</div>
+    <h2 id="monthLabel"></h2>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+    <button class="nav-btn" onclick="changeMonth(1)">›</button>
+  </div>
+</div>
+
+<div class="weekdays">
+  <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-color" style="background:#f1c40f"></div>Nilson</div>
+  <div class="legend-item"><div class="legend-color" style="background:#3498db"></div>Rodolfo</div>
+</div>
+<div class="note">
+  🟡 Terça = Nilson | 🔵 Quinta = Rodolfo | Meses com 5 domingos alternam o 1º domingo<br>
+  Jornada: Seg-Sáb = 10h | Domingo = 5h | Carga anual idêntica
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalBox">
+    <h3 id="modalDate"></h3>
+    <div class="folga" id="modalFolga"></div>
+    <p id="modalInfo" style="font-size:1.4rem; font-weight:1000; color:#e74c3c;"></p>
+    <div class="horas" id="modalHoras"></div>
+    <button class="close" onclick="closeModal()">Fechar</button>
+  </div>
+</div>
+
+<script>
+const YEAR = 2027;
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const WEEKDAYS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const COLORS = { Nilson:'#f1c40f', Rodolfo:'#3498db' };
+
+const FIVE_SUNDAY_MONTHS = { 0: 'Nilson', 4: 'Rodolfo', 7: 'Nilson', 9: 'Rodolfo' };
+
+function getFolgas(m) {
+  const folgas = {};
+  const total = new Date(YEAR, m + 1, 0).getDate();
+  const sundays = [];
+  for (let d = 1; d <= total; d++) {
+    if (new Date(YEAR, m, d).getDay() === 0) sundays.push(d);
+  }
+  let firstSundayOff = 'Nilson';
+  if (sundays.length === 5 && FIVE_SUNDAY_MONTHS[m]) {
+    firstSundayOff = FIVE_SUNDAY_MONTHS[m];
+  }
+  sundays.forEach((d, i) => {
+    if (i === 0) folgas[d] = firstSundayOff;
+    else if (i === sundays.length - 1) folgas[d] = firstSundayOff === 'Nilson' ? 'Rodolfo' : 'Nilson';
+    else folgas[d] = (i % 2 === 1) ? (firstSundayOff === 'Nilson' ? 'Rodolfo' : 'Nilson') : firstSundayOff;
+  });
+  for (let d = 1; d <= total; d++) {
+    const wd = new Date(YEAR, m, d).getDay();
+    if (wd === 6) {
+      const next = d + 1;
+      if (next <= total && folgas[next]) {
+        folgas[d] = folgas[next] === 'Nilson' ? 'Rodolfo' : 'Nilson';
+      }
+    }
+  }
+  for (let d = 1; d <= total; d++) {
+    const wd = new Date(YEAR, m, d).getDay();
+    if (wd === 2 && !folgas[d]) folgas[d] = 'Nilson';
+    if (wd === 4 && !folgas[d]) folgas[d] = 'Rodolfo';
+  }
+  return folgas;
+}
+
+function calcHorasMes(m) {
+  const folgas = getFolgas(m);
+  const total = new Date(YEAR, m + 1, 0).getDate();
+  let nilsonHoras = 0, rodolfoHoras = 0;
+  for (let d = 1; d <= total; d++) {
+    const wd = new Date(YEAR, m, d).getDay();
+    const horasDia = wd === 0 ? 5 : 10;
+    if (folgas[d] !== 'Nilson') nilsonHoras += horasDia;
+    if (folgas[d] !== 'Rodolfo') rodolfoHoras += horasDia;
+  }
+  return { nilson: nilsonHoras, rodolfo: rodolfoHoras };
+}
+
+function calcHorasSemana(m, d) {
+  const date = new Date(YEAR, m, d);
+  const wd = date.getDay();
+  const horasDia = wd === 0 ? 5 : 10;
+  const folgas = getFolgas(m);
+  if (folgas[d]) return { dia: 0, semana: 'Folga' };
+  const diaSemana = wd === 0 ? 7 : wd;
+  const inicioSemana = d - diaSemana + 1;
+  const total = new Date(YEAR, m+1, 0).getDate();
+  let horasSemana = 0;
+  for (let i = 0; i < 7; i++) {
+    const diaCheck = inicioSemana + i;
+    if (diaCheck >= 1 && diaCheck <= total) {
+      const wdCheck = new Date(YEAR, m, diaCheck).getDay();
+      const h = wdCheck === 0 ? 5 : 10;
+      if (!folgas[diaCheck]) horasSemana += h;
+    }
+  }
+  return { dia: horasDia, semana: horasSemana };
+}
+
+let month = 0;
+const now = new Date();
+if (now.getFullYear() === YEAR) month = now.getMonth();
+
+function render() {
+  const cal = document.getElementById('calendar');
+  cal.innerHTML = '';
+  document.getElementById('monthLabel').textContent = `${MONTHS[month]} ${YEAR}`;
+  const firstWd = new Date(YEAR, month, 1).getDay();
+  const total = new Date(YEAR, month + 1, 0).getDate();
+  const folgas = getFolgas(month);
+  for (let i = 0; i < firstWd; i++) {
+    const e = document.createElement('div');
+    e.className = 'day empty';
+    cal.appendChild(e);
+  }
+  for (let d = 1; d <= total; d++) {
+    const day = document.createElement('div');
+    day.className = 'day';
+    if (now.getFullYear() === YEAR && now.getMonth() === month && now.getDate() === d)
+      day.classList.add('today');
+    const num = document.createElement('div');
+    num.className = 'day-number';
+    num.textContent = d;
+    day.appendChild(num);
+    const off = folgas[d];
+    if (off) {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.background = COLORS[off];
+      day.appendChild(bar);
+    } else {
+      day.appendChild(document.createElement('div'));
+    }
+    day.onclick = () => showModal(d, off);
+    cal.appendChild(day);
+  }
+}
+
+function showModal(d, off) {
+  const wd = new Date(YEAR, month, d).getDay();
+  const box = document.getElementById('modalBox');
+  document.getElementById('modalDate').textContent = `${d} de ${MONTHS[month]} de ${YEAR} • ${WEEKDAYS[wd]}`;
+  const horas = calcHorasSemana(month, d);
+  const horasMes = calcHorasMes(month);
+  if (off) {
+    const outro = off === 'Nilson' ? 'Rodolfo' : 'Nilson';
+    document.getElementById('modalFolga').textContent = `Folga do ${off}`;
+    document.getElementById('modalFolga').style.color = COLORS[off];
+    document.getElementById('modalInfo').textContent = `${outro} trabalha neste dia.`;
+    box.style.borderTopColor = COLORS[off];
+  } else {
+    document.getElementById('modalFolga').textContent = 'Dia de trabalho';
+    document.getElementById('modalFolga').style.color = '#fff';
+    document.getElementById('modalInfo').textContent = `Horas no dia: ${horas.dia}h`;
+    box.style.borderTopColor = '#2d5a4e';
+  }
+  document.getElementById('modalHoras').innerHTML = `Carga do mês: Nilson ${horasMes.nilson}h | Rodolfo ${horasMes.rodolfo}h`;
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+function changeMonth(delta) { month = Math.min(11, Math.max(0, month + delta)); render(); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+render();
+</script>
+</body>
+</html>
